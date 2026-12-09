@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set secao = "clientes" %}
+{% block titulo %}Clientes{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Clientes</h1>
+    <p class="sub">Tabela clientes com todas as colunas, o número de ingressos e o valor gasto por cada cliente.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_clientes') }}">
+    <label>Nome ou e-mail
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_clientes') }}">Limpar filtro</a>
+    {% endif %}
+</form>
+
+{% if clientes %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_cliente</th>
+                <th>nome</th>
+                <th>email</th>
+                <th class="num">Ingressos</th>
+                <th class="num">Gasto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in clientes %}
+            <tr>
+                <td>{{ c.id_cliente }}</td>
+                <td><a href="{{ url_for('detalhe_cliente', id_cliente=c.id_cliente) }}">{{ c.nome }}</a></td>
+                <td>{{ c.email }}</td>
+                <td class="num">{{ c.ingressos }}</td>
+                <td class="num">{{ c.gasto|reais }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ clientes|length }} de {{ total }} clientes.</p>
+{% else %}
+<p class="vazio">Nenhum cliente encontrado com esse filtro. <a href="{{ url_for('listar_clientes') }}">Limpar filtro</a></p>
+{% endif %}
+{% endblock %}

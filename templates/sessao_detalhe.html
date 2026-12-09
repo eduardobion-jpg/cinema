@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "sessoes" %}
+{% block titulo %}Sessão {{ s.id_sessao }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>{{ s.titulo }} {{ m.classe(s.classificacao) }}</h1>
+    <p class="sub">{{ s.sala }}, {{ s.data|dia_semana }}, {{ s.data }}, das {{ s.hora }} às {{ s.fim }}.</p>
+</header>
+
+<div class="sessao-layout">
+    <section>
+        <h2>Mapa de assentos</h2>
+        {{ m.mapa_assentos(mapa) }}
+    </section>
+
+    <section>
+        <p class="destaque">{{ s.vendidos }} de {{ s.capacidade }} poltronas</p>
+        <p class="destaque-detalhe">
+            {% if s.vendidos >= s.capacidade %}Sessão esgotada.{% else %}{{ s.capacidade - s.vendidos }} livres, lotação de {{ s.ocupacao_pct }}%.{% endif %}
+            Receita de {{ s.receita|reais }}.
+        </p>
+
+        <h2 class="subtitulo">Sessão</h2>
+        <dl class="ficha">
+            <dt>id_sessao</dt><dd>{{ s.id_sessao }}</dd>
+            <dt>data_hora</dt><dd>{{ s.data_hora }}</dd>
+            <dt>preco</dt><dd>{{ s.preco|reais }}</dd>
+        </dl>
+
+        <h2 class="subtitulo">Filme</h2>
+        <dl class="ficha">
+            <dt>id_filme</dt><dd><a href="{{ url_for('detalhe_filme', id_filme=s.id_filme) }}">{{ s.id_filme }}</a></dd>
+            <dt>genero</dt><dd>{{ s.genero }}</dd>
+            <dt>duracao_min</dt><dd>{{ s.duracao_min }}</dd>
+            <dt>classificacao</dt><dd>{{ m.classe(s.classificacao) }}</dd>
+        </dl>
+
+        <h2 class="subtitulo">Sala</h2>
+        <dl class="ficha">
+            <dt>id_sala</dt><dd>{{ s.id_sala }}</dd>
+            <dt>nome</dt><dd>{{ s.sala }}</dd>
+            <dt>capacidade</dt><dd>{{ s.capacidade }}</dd>
+        </dl>
+    </section>
+</div>
+
+<section class="bloco">
+    <h2>Ingressos vendidos</h2>
+    {% if ingressos %}
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr><th>id_ingresso</th><th>assento</th><th>id_cliente</th><th>Cliente</th></tr>
+            </thead>
+            <tbody>
+                {% for i in ingressos %}
+                <tr>
+                    <td>{{ i.id_ingresso }}</td>
+                    <td>{{ i.assento }}</td>
+                    <td>{{ i.id_cliente }}</td>
+                    <td><a href="{{ url_for('detalhe_cliente', id_cliente=i.id_cliente) }}">{{ i.cliente }}</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="vazio">Nenhum ingresso vendido para esta sessão ainda.</p>
+    {% endif %}
+</section>
+
+<a class="voltar" href="{{ url_for('index', data=s.data_iso) }}">Voltar para a programação deste dia</a>
+{% endblock %}

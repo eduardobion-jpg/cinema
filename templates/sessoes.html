@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "sessoes" %}
+{% block titulo %}Sessões{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Sessões</h1>
+    <p class="sub">Tabela sessoes com todas as colunas. Filme, sala, ingressos vendidos e lotação vêm das tabelas relacionadas.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_sessoes') }}">
+    <label>Filme
+        <select name="filme">
+            <option value="0">Todos</option>
+            {% for f in filmes %}
+            <option value="{{ f.id_filme }}"{% if f.id_filme == filtro.filme %} selected{% endif %}>{{ f.titulo }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Sala
+        <select name="sala">
+            <option value="0">Todas</option>
+            {% for s in salas %}
+            <option value="{{ s.id_sala }}"{% if s.id_sala == filtro.sala %} selected{% endif %}>{{ s.nome }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Dia
+        <input type="date" name="dia" value="{{ filtro.dia }}">
+    </label>
+    <label class="marcar">
+        <input type="checkbox" name="livres" value="1"{% if filtro.livres %} checked{% endif %}>
+        Só com poltronas livres
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.filme or filtro.sala or filtro.dia or filtro.livres %}
+    <a class="limpar" href="{{ url_for('listar_sessoes') }}">Limpar filtros</a>
+    {% endif %}
+</form>
+
+{% if sessoes %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_sessao</th>
+                <th title="Chave estrangeira para filmes">id_filme</th>
+                <th>Filme</th>
+                <th title="Chave estrangeira para salas">id_sala</th>
+                <th>Sala</th>
+                <th>data_hora</th>
+                <th class="num">preco</th>
+                <th class="num">Vendidos</th>
+                <th>Lotação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sessoes %}
+            <tr>
+                <td><a href="{{ url_for('detalhe_sessao', id_sessao=s.id_sessao) }}">{{ s.id_sessao }}</a></td>
+                <td>{{ s.id_filme }}</td>
+                <td class="quebra"><a href="{{ url_for('detalhe_filme', id_filme=s.id_filme) }}">{{ s.titulo }}</a></td>
+                <td>{{ s.id_sala }}</td>
+                <td>{{ s.sala }}</td>
+                <td>{{ s.data_hora }}</td>
+                <td class="num">{{ s.preco|reais }}</td>
+                <td class="num">{{ s.vendidos }} de {{ s.capacidade }}</td>
+                <td>{{ m.lotacao(s.ocupacao_pct) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ sessoes|length }} de {{ total }} sessões.</p>
+{% else %}
+<p class="vazio">Nenhuma sessão encontrada com esses filtros. <a href="{{ url_for('listar_sessoes') }}">Limpar filtros</a></p>
+{% endif %}
+{% endblock %}

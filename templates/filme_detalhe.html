@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "filmes" %}
+{% block titulo %}{{ filme.titulo }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>{{ filme.titulo }} {{ m.classe(filme.classificacao) }}</h1>
+    <p class="sub">{{ filme.genero }}, {{ filme.duracao_min }} minutos.</p>
+</header>
+
+<section class="bloco">
+    <h2>Dados do filme</h2>
+    <dl class="ficha">
+        <dt>id_filme</dt><dd>{{ filme.id_filme }}</dd>
+        <dt>titulo</dt><dd>{{ filme.titulo }}</dd>
+        <dt>duracao_min</dt><dd>{{ filme.duracao_min }}</dd>
+        <dt>genero</dt><dd>{{ filme.genero }}</dd>
+        <dt>classificacao</dt><dd>{{ m.classe(filme.classificacao) }}</dd>
+    </dl>
+</section>
+
+<section class="bloco">
+    <h2>Sessões do filme</h2>
+    {% if sessoes %}
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>id_sessao</th><th>data_hora</th><th>Fim</th><th>Sala</th>
+                    <th class="num">preco</th><th class="num">Vendidos</th><th>Lotação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sessoes %}
+                <tr>
+                    <td><a href="{{ url_for('detalhe_sessao', id_sessao=s.id_sessao) }}">{{ s.id_sessao }}</a></td>
+                    <td>{{ s.data_hora }}</td>
+                    <td>{{ s.fim }}</td>
+                    <td>{{ s.sala }}</td>
+                    <td class="num">{{ s.preco|reais }}</td>
+                    <td class="num">{{ s.vendidos }} de {{ s.capacidade }}</td>
+                    <td>{{ m.lotacao(s.ocupacao_pct) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="rodape-tabela">{{ sessoes|length }} sessões, {{ vendidos }} ingressos vendidos, receita de {{ receita|reais }}.</p>
+    {% else %}
+    <p class="vazio">Este filme não tem sessões na programação.</p>
+    {% endif %}
+</section>
+
+<a class="voltar" href="{{ url_for('listar_filmes') }}">Voltar para a lista de filmes</a>
+{% endblock %}

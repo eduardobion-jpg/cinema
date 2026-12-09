@@ -1,0 +1,76 @@
+{# Componentes reutilizados. Uso:  {% import "macros.html" as m %}  ...  {{ m.classe(f.classificacao) }} #}
+
+{# Classificacao indicativa, no formato do selo usado nos cinemas (L, 10, 12, 14, 16, 18) #}
+{% macro classe(valor) -%}
+<span class="classe" data-classe="{{ valor }}"
+      title="Classificação indicativa: {{ 'livre para todos os públicos' if valor == 'Livre' else valor ~ ' anos' }}">{{ 'L' if valor == 'Livre' else valor }}</span>
+{%- endmacro %}
+
+{# Lotacao da sessao: barrinha proporcional e o percentual; 100% fica em destaque #}
+{% macro lotacao(pct) -%}
+<span class="lotacao{% if pct >= 100 %} cheia{% endif %}">
+    <span class="lotacao-barra" style="--p: {{ pct }}%"></span>
+    <span class="lotacao-valor">{{ pct }}%</span>
+</span>
+{%- endmacro %}
+
+{# Legenda dos blocos da programacao #}
+{% macro legenda() -%}
+<p class="legenda">
+    <span class="amostra-item"><i class="amostra sessao"></i> Sessão (a barra inferior mostra a lotação)</span>
+    <span class="amostra-item"><i class="amostra sessao cheia"></i> Esgotada</span>
+</p>
+{%- endmacro %}
+
+{# Horas cheias acima das faixas de cada sala #}
+{% macro escala(eixo) -%}
+<div class="escala" aria-hidden="true">
+    {% for h in eixo.horas %}
+    <span style="left: {{ h.pos }}%">{{ h.rotulo }}</span>
+    {% endfor %}
+</div>
+{%- endmacro %}
+
+{# Faixa de uma sala no dia: um bloco por sessao, com hora de inicio e titulo #}
+{% macro trilho(faixa, eixo) -%}
+<div class="trilho">
+    {% for h in eixo.horas %}
+    <span class="divisoria" style="left: {{ h.pos }}%"></span>
+    {% endfor %}
+    {% for s in faixa.sessoes %}
+    <a class="sessao-bloco{% if s.esgotada %} esgotada{% endif %}"
+       style="left: {{ s.esq }}%; width: {{ s.larg }}%; --ocupacao: {{ s.ocupacao_pct }}%"
+       href="{{ url_for('detalhe_sessao', id_sessao=s.id_sessao) }}"
+       title="{{ s.hora }} às {{ s.fim }}, {{ s.titulo }}: {{ s.vendidos }} de {{ s.capacidade }} poltronas vendidas"
+       aria-label="{{ s.hora }}, {{ s.titulo }}, {{ s.vendidos }} de {{ s.capacidade }} poltronas vendidas">
+        <strong>{{ s.hora }}</strong>
+        <span>{{ s.titulo }}</span>
+    </a>
+    {% endfor %}
+</div>
+{%- endmacro %}
+
+{# Mapa de assentos: fileiras A, B, C... com 10 poltronas; as ocupadas levam ao cliente #}
+{% macro mapa_assentos(mapa) -%}
+<div class="sala-mapa" role="group" aria-label="Mapa de assentos">
+    <div class="tela"><span>tela</span></div>
+    {% for f in mapa %}
+    <div class="fileira">
+        <span class="fileira-letra" aria-hidden="true">{{ f.letra }}</span>
+        {% for p in f.poltronas %}
+        {% if p.ingresso %}
+        <a class="poltrona ocupada" href="{{ url_for('detalhe_cliente', id_cliente=p.ingresso.id_cliente) }}"
+           title="{{ p.assento }}: {{ p.ingresso.cliente }}"
+           aria-label="{{ p.assento }}, ocupada por {{ p.ingresso.cliente }}">{{ '%02d'|format(p.numero) }}</a>
+        {% else %}
+        <span class="poltrona livre" title="{{ p.assento }}: livre" aria-label="{{ p.assento }}, livre">{{ '%02d'|format(p.numero) }}</span>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+<p class="legenda">
+    <span class="amostra-item"><i class="amostra poltrona-livre"></i> Livre</span>
+    <span class="amostra-item"><i class="amostra poltrona-ocupada"></i> Ocupada</span>
+</p>
+{%- endmacro %}

@@ -1,0 +1,506 @@
+/* ==========================================================================
+   Cinema e ingressos - style.css
+
+   Ideia visual: a bilheteria de um cinema. Lateral em azul-arroxeado, a cor do
+   veludo de uma poltrona, com o coral de letreiro só nos detalhes (item ativo
+   do menu e sessão esgotada). Os títulos usam uma fonte de estilo industrial,
+   como a de um cartaz. A classificação indicativa aparece nas cores oficiais.
+   Dois destaques: a programação do dia, com uma faixa por sala em que cada
+   sessão é um bloco (a barra inferior mostra a lotação); e o mapa de assentos
+   da sessão, com cada poltrona livre ou ocupada.
+
+   Organização:
+   1. Variáveis (cores e fontes)   2. Base   3. Estrutura da página
+   4. Menu lateral                 5. Filtros, botões e paginação
+   6. Tabelas                      7. Componentes (classificação, lotação)
+   8. Programação do dia           9. Sessão: mapa de assentos e fichas
+   10. Responsivo e acessibilidade
+   ========================================================================== */
+
+/* 1. Variáveis ------------------------------------------------------------ */
+:root {
+    color-scheme: light dark;
+
+    --papel: #f3f2f8;
+    --superficie: #ffffff;
+    --realce: #f7f6fb;
+    --tinta: #1e1b2e;
+    --suave: #5b5772;
+    --linha: #dcd9e8;
+
+    --lateral: #1b1830;
+    --lateral-ativo: #110f22;
+    --lateral-texto: #d9d6ee;
+    --lateral-suave: #a29dc6;
+
+    --acao: #3f33a0;
+    --acao-texto: #ffffff;
+    --link: #4a36b4;
+    --letreiro: #ff6b57;         /* detalhes sobre a lateral escura */
+
+    --ocupado: #4a3fb0;          /* poltrona ocupada e barra de lotação */
+    --bloco: #ebe8fa;
+    --bloco-borda: #cfc9f0;
+    --esgotada: #c93a2b;
+    --esgotada-fundo: #fbe4e0;
+
+    /* classificação indicativa */
+    --classe-livre: #1a9850;
+    --classe-10: #1f78b4;
+    --classe-12: #e8b800;
+    --classe-14: #ef7a10;
+    --classe-16: #d6382f;
+    --classe-18: #1c1c1c;
+
+    --raio: 4px;
+    --fonte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fonte-titulo: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --papel: #121120;
+        --superficie: #1a1930;
+        --realce: #211f3a;
+        --tinta: #ebe9f7;
+        --suave: #a29ebf;
+        --linha: #2e2c4d;
+
+        --lateral: #0d0c1c;
+        --lateral-ativo: #07060f;
+        --lateral-texto: #cbc8e6;
+        --lateral-suave: #8e89b4;
+
+        --acao: #6153d6;
+        --link: #aa9eff;
+
+        --ocupado: #8f84f0;
+        --bloco: #28254a;
+        --bloco-borda: #3d3972;
+        --esgotada: #ff7b6b;
+        --esgotada-fundo: #3d2230;
+
+        --classe-18: #3a3a3a;
+    }
+}
+
+/* 2. Base ----------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fonte);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+h1, h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+}
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.15rem; }
+
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--letreiro); outline-offset: 2px; }
+
+/* 3. Estrutura da página -------------------------------------------------- */
+.app {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.principal {
+    max-width: 88rem;
+    padding: 2rem clamp(1rem, 2vw, 1.75rem) 3rem;
+}
+
+.cabecalho { margin-bottom: 1.25rem; }
+.cabecalho .classe { margin-left: 0.5rem; vertical-align: middle; }
+.sub { margin: 0.4rem 0 0; max-width: 66ch; color: var(--suave); }
+
+.bloco {
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--linha);
+}
+.bloco h2 { margin-bottom: 0.75rem; }
+
+.voltar { display: inline-block; margin-top: 1.75rem; }
+.vazio { padding: 2rem 1rem; color: var(--suave); }
+
+/* 4. Menu lateral --------------------------------------------------------- */
+.lateral {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    height: 100vh;
+    padding: 1.5rem 1rem;
+    background: var(--lateral);
+    color: var(--lateral-texto);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #ffffff;
+    font-family: var(--fonte-titulo);
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+}
+.marca-ingresso { flex: none; width: 2.2rem; color: var(--letreiro); }
+
+.lateral nav { display: flex; flex-direction: column; gap: 0.15rem; }
+.lateral nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--raio);
+    color: var(--lateral-texto);
+    text-decoration: none;
+    transition: background-color 0.12s;
+}
+.lateral nav a:hover { background: rgba(255, 255, 255, 0.08); }
+.lateral nav a.ativo {
+    background: var(--lateral-ativo);
+    color: #ffffff;
+    box-shadow: inset 3px 0 0 var(--letreiro);
+}
+.contagem { color: var(--lateral-suave); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+/* 5. Filtros, botões e paginação ------------------------------------------ */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+.filtros label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--suave);
+    font-size: 0.82rem;
+}
+.filtros label.marcar {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+.filtros select,
+.filtros input[type="search"],
+.filtros input[type="date"] {
+    min-width: 11rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+    color: var(--tinta);
+    font: inherit;
+}
+.filtros input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: var(--acao); }
+.filtros button {
+    padding: 0.5rem 1.1rem;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--acao);
+    color: var(--acao-texto);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.12s;
+}
+.filtros button:hover { filter: brightness(1.15); }
+.limpar { padding-bottom: 0.45rem; }
+
+/* navegação por dia, acima da programação */
+.dias form { display: flex; align-items: end; gap: 0.75rem; margin-left: 0.5rem; }
+.dias .botao { align-self: end; }
+.botao {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.12s;
+}
+.botao:hover { background: var(--realce); }
+
+.paginacao { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 1rem; color: var(--suave); }
+
+/* 6. Tabelas -------------------------------------------------------------- */
+.tabela-rolavel {
+    overflow-x: auto;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+    padding: 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--linha);
+    text-align: left;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+td { font-size: 0.875rem; }
+th {
+    background: var(--realce);
+    color: var(--suave);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--realce); }
+
+th.num, td.num { text-align: right; }
+td.quebra { min-width: 9rem; white-space: normal; }
+
+.rodape-tabela { margin: 0.6rem 0 0; color: var(--suave); font-size: 0.85rem; }
+
+/* 7. Componentes ---------------------------------------------------------- */
+
+/* selo de classificação indicativa: L, 10, 12, 14, 16, 18 */
+.classe {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    padding: 0 0.3rem;
+    border-radius: 4px;
+    background: var(--cor-classe, var(--suave));
+    color: #ffffff;
+    font-family: var(--fonte);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+[data-classe="Livre"] { --cor-classe: var(--classe-livre); }
+[data-classe="10"]    { --cor-classe: var(--classe-10); }
+[data-classe="12"]    { --cor-classe: var(--classe-12); color: #1c1c1c; }
+[data-classe="14"]    { --cor-classe: var(--classe-14); }
+[data-classe="16"]    { --cor-classe: var(--classe-16); }
+[data-classe="18"]    { --cor-classe: var(--classe-18); }
+
+/* lotação da sessão: barrinha e percentual (a largura vem de --p, definido no template) */
+.lotacao { display: inline-flex; align-items: center; gap: 0.5rem; }
+.lotacao-barra {
+    width: 4.5rem;
+    height: 0.5rem;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--ocupado) var(--p), var(--linha) var(--p));
+}
+.lotacao-valor { min-width: 2.4rem; font-variant-numeric: tabular-nums; }
+.lotacao.cheia .lotacao-barra { background: var(--esgotada); }
+.lotacao.cheia .lotacao-valor { color: var(--esgotada); font-weight: 700; }
+
+.legenda { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0 0 0.75rem; color: var(--suave); font-size: 0.85rem; }
+.amostra-item { display: inline-flex; align-items: center; gap: 0.45rem; }
+.amostra { display: inline-block; flex: none; }
+.amostra.sessao {
+    width: 1.5rem;
+    height: 0.9rem;
+    border: 1px solid var(--bloco-borda);
+    border-radius: 3px;
+    background: linear-gradient(to top, var(--ocupado) 0.2rem, var(--bloco) 0.2rem);
+}
+.amostra.sessao.cheia {
+    border-color: var(--esgotada);
+    background: linear-gradient(to top, var(--esgotada) 0.2rem, var(--esgotada-fundo) 0.2rem);
+}
+.amostra.poltrona-livre,
+.amostra.poltrona-ocupada {
+    width: 1.1rem;
+    height: 1rem;
+    border: 1.5px solid var(--linha);
+    border-radius: 0.4rem 0.4rem 0.15rem 0.15rem;
+    background: var(--superficie);
+}
+.amostra.poltrona-ocupada { border-color: var(--ocupado); background: var(--ocupado); }
+
+/* 8. Programação do dia --------------------------------------------------- */
+.agenda {
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+}
+
+.agenda-eixo,
+.agenda-linha {
+    display: grid;
+    grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.5rem 1rem;
+}
+.agenda-eixo { padding-bottom: 0.35rem; }
+.agenda-linha { border-top: 1px solid var(--linha); }
+
+.agenda-quem { display: flex; flex-direction: column; min-width: 0; }
+.agenda-quem span { color: var(--suave); font-size: 0.85rem; }
+
+/* horas cheias acima das faixas */
+.escala { position: relative; height: 1.1rem; color: var(--suave); font-size: 0.72rem; }
+.escala span { position: absolute; top: 0; padding-left: 3px; line-height: 1.1rem; }
+
+/* faixa de uma sala: divisórias de hora e um bloco por sessão */
+.trilho { position: relative; height: 3.1rem; }
+.divisoria { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--linha); }
+
+.sessao-bloco {
+    position: absolute;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.1rem 0.45rem 0.3rem;
+    overflow: hidden;
+    border: 1px solid var(--bloco-borda);
+    border-radius: 4px;
+    background: var(--bloco);
+    box-shadow: 0 0 0 1px var(--superficie);
+    color: var(--tinta);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    text-decoration: none;
+}
+.sessao-bloco strong { font-variant-numeric: tabular-nums; }
+.sessao-bloco span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* barra de lotação na base do bloco: a largura vem de --ocupacao */
+.sessao-bloco::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--ocupacao);
+    height: 4px;
+    background: var(--ocupado);
+}
+.sessao-bloco.esgotada { border-color: var(--esgotada); background: var(--esgotada-fundo); }
+.sessao-bloco.esgotada::after { background: var(--esgotada); }
+.sessao-bloco:hover { z-index: 1; outline: 2px solid var(--tinta); outline-offset: 1px; }
+.sessao-bloco:focus-visible { z-index: 1; }
+
+/* 9. Sessão: mapa de assentos e fichas ------------------------------------ */
+.sessao-layout {
+    display: grid;
+    grid-template-columns: max-content minmax(16rem, 26rem);
+    justify-content: start;
+    gap: 2.5rem;
+    align-items: start;
+}
+.sessao-layout h2 { margin-bottom: 0.75rem; }
+.sessao-layout h2.subtitulo { margin: 1.5rem 0 0.5rem; font-size: 1rem; }
+
+.sala-mapa { display: flex; flex-direction: column; gap: 0.35rem; width: max-content; max-width: 100%; }
+
+.tela {
+    margin: 0 1.5rem 1.1rem;
+    padding-top: 0.15rem;
+    border-top: 4px solid var(--suave);
+    border-radius: 50% 50% 0 0 / 1.2rem 1.2rem 0 0;
+    background: linear-gradient(to bottom, var(--linha), transparent);
+    color: var(--suave);
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+.fileira { display: flex; align-items: center; gap: 0.3rem; }
+.fileira-letra { width: 1.2rem; color: var(--suave); font-size: 0.8rem; font-weight: 600; text-align: center; }
+.fileira .poltrona:nth-child(6) { margin-right: 1rem; }       /* corredor depois da 5a poltrona */
+
+.poltrona {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.7rem;
+    border: 1.5px solid var(--linha);
+    border-radius: 0.6rem 0.6rem 0.25rem 0.25rem;
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+.poltrona.livre { background: var(--superficie); color: var(--suave); }
+.poltrona.ocupada { border-color: var(--ocupado); background: var(--ocupado); color: #ffffff; }
+.poltrona.ocupada:hover { outline: 2px solid var(--tinta); outline-offset: 1px; }
+
+.ficha {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+}
+.ficha dt { color: var(--suave); }
+.ficha dd { margin: 0; }
+
+.destaque {
+    margin: 1.9rem 0 0;
+    font-family: var(--fonte-titulo);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+.destaque-detalhe { margin: 0.3rem 0 0; color: var(--suave); }
+
+/* 10. Responsivo e acessibilidade ----------------------------------------- */
+@media (max-width: 52rem) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+
+    .lateral {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+        height: auto;
+        padding: 0.75rem 1rem;
+        overflow-x: auto;
+    }
+    .lateral nav { flex-direction: row; }
+    .lateral nav a { gap: 0.5rem; white-space: nowrap; }
+    .marca { white-space: nowrap; }
+
+    .agenda-eixo,
+    .agenda-linha { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+    .agenda-eixo > :first-child { display: none; }
+    .agenda-quem { flex-direction: row; align-items: baseline; gap: 0.5rem; }
+    /* faixa estreita: so a hora de inicio no bloco, e uma hora sim, outra nao no eixo */
+    .sessao-bloco span { display: none; }
+    .sessao-bloco { align-items: center; padding-inline: 0.15rem; }
+    .escala span:nth-child(even) { display: none; }
+
+    .sessao-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .sala-mapa { overflow-x: auto; }
+    .destaque { margin-top: 0; }
+
+    .dias form { margin-left: 0; }
+    h1 { font-size: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

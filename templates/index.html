@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "index" %}
+{% block titulo %}Programação{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Programação de {{ dia|dia_semana }}, {{ dia|data_br }}</h1>
+    <p class="sub">
+        {% if totais.sessoes %}
+        {{ totais.sessoes }} sessões em {{ programacao|length }} salas.
+        {{ totais.vendidos }} de {{ totais.capacidade }} poltronas vendidas ({{ totais.ocupacao }}%),
+        com receita de {{ totais.receita|reais }}.
+        {% if totais.esgotadas %}{{ totais.esgotadas }} {{ 'sessão esgotada' if totais.esgotadas == 1 else 'sessões esgotadas' }}.{% endif %}
+        {% else %}
+        Nenhuma sessão neste dia.
+        {% endif %}
+    </p>
+</header>
+
+<div class="filtros dias">
+    <a class="botao" href="{{ url_for('index', data=anterior.isoformat()) }}">Dia anterior</a>
+    <a class="botao" href="{{ url_for('index', data=proximo.isoformat()) }}">Próximo dia</a>
+    <a class="botao" href="{{ url_for('index') }}">Hoje</a>
+    <form method="get" action="{{ url_for('index') }}">
+        <label>Ir para o dia
+            <input type="date" name="data" value="{{ dia.isoformat() }}">
+        </label>
+        <button type="submit">Ir</button>
+    </form>
+</div>
+
+{% if sessoes %}
+{{ m.legenda() }}
+
+<div class="agenda">
+    <div class="agenda-eixo">
+        <span></span>
+        {{ m.escala(eixo) }}
+    </div>
+    {% for faixa in programacao %}
+    <div class="agenda-linha">
+        <span class="agenda-quem">
+            <strong>{{ faixa.sala }}</strong>
+            <span>{{ faixa.capacidade }} poltronas</span>
+        </span>
+        {{ m.trilho(faixa, eixo) }}
+    </div>
+    {% endfor %}
+</div>
+
+<section class="bloco">
+    <h2>Sessões do dia</h2>
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>Início</th><th>Fim</th><th>id_sessao</th><th>Filme</th><th>Classe</th>
+                    <th>Sala</th><th class="num">preco</th><th class="num">Vendidos</th><th>Lotação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sessoes %}
+                <tr>
+                    <td>{{ s.hora }}</td>
+                    <td>{{ s.fim }}</td>
+                    <td><a href="{{ url_for('detalhe_sessao', id_sessao=s.id_sessao) }}">{{ s.id_sessao }}</a></td>
+                    <td class="quebra"><a href="{{ url_for('detalhe_filme', id_filme=s.id_filme) }}">{{ s.titulo }}</a></td>
+                    <td>{{ m.classe(s.classificacao) }}</td>
+                    <td>{{ s.sala }}</td>
+                    <td class="num">{{ s.preco|reais }}</td>
+                    <td class="num">{{ s.vendidos }} de {{ s.capacidade }}</td>
+                    <td>{{ m.lotacao(s.ocupacao_pct) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<p class="vazio">Nenhuma sessão neste dia. Escolha outra data acima.</p>
+{% endif %}
+
+<section class="bloco">
+    <h2>Tabelas do banco</h2>
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr><th>Tabela</th><th>Colunas</th><th class="num">Registros</th></tr>
+            </thead>
+            <tbody>
+                {% for t in resumo %}
+                <tr>
+                    <td><a href="{{ url_for(t.endpoint) }}">{{ t.tabela }}</a></td>
+                    <td class="quebra">{{ t.colunas|join(", ") }}</td>
+                    <td class="num">{{ t.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

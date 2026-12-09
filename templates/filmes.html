@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "filmes" %}
+{% block titulo %}Filmes{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Filmes</h1>
+    <p class="sub">Tabela filmes com todas as colunas, o número de sessões e de ingressos vendidos de cada filme.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_filmes') }}">
+    <label>Gênero
+        <select name="genero">
+            <option value="">Todos</option>
+            {% for g in generos %}
+            <option value="{{ g.genero }}"{% if g.genero == filtro.genero %} selected{% endif %}>{{ g.genero }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Classificação
+        <select name="classificacao">
+            <option value="">Todas</option>
+            {% for c in classificacoes %}
+            <option value="{{ c }}"{% if c == filtro.classificacao %} selected{% endif %}>{{ 'Livre' if c == 'Livre' else c ~ ' anos' }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Título
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.genero or filtro.classificacao or filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_filmes') }}">Limpar filtros</a>
+    {% endif %}
+</form>
+
+{% if filmes %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_filme</th>
+                <th>titulo</th>
+                <th class="num">duracao_min</th>
+                <th>genero</th>
+                <th>classificacao</th>
+                <th class="num">Sessões</th>
+                <th class="num">Ingressos</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in filmes %}
+            <tr>
+                <td>{{ f.id_filme }}</td>
+                <td class="quebra"><a href="{{ url_for('detalhe_filme', id_filme=f.id_filme) }}">{{ f.titulo }}</a></td>
+                <td class="num">{{ f.duracao_min }}</td>
+                <td>{{ f.genero }}</td>
+                <td>{{ m.classe(f.classificacao) }}</td>
+                <td class="num">{{ f.sessoes }}</td>
+                <td class="num">{{ f.ingressos }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ filmes|length }} de {{ total }} filmes.</p>
+{% else %}
+<p class="vazio">Nenhum filme encontrado com esses filtros. <a href="{{ url_for('listar_filmes') }}">Limpar filtros</a></p>
+{% endif %}
+{% endblock %}

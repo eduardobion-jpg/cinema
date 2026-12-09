@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set secao = "ingressos" %}
+{% block titulo %}Ingressos{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Ingressos</h1>
+    <p class="sub">Tabela ingressos com todas as colunas. São muitos registros, por isso a lista é dividida em páginas de {{ por_pagina }}.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_ingressos') }}">
+    <label>Filme
+        <select name="filme">
+            <option value="0">Todos</option>
+            {% for f in filmes %}
+            <option value="{{ f.id_filme }}"{% if f.id_filme == filtro.filme %} selected{% endif %}>{{ f.titulo }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Dia da sessão
+        <input type="date" name="dia" value="{{ filtro.dia }}">
+    </label>
+    <label>Cliente ou assento
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.filme or filtro.dia or filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_ingressos') }}">Limpar filtros</a>
+    {% endif %}
+</form>
+
+{% if ingressos %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_ingresso</th>
+                <th title="Chave estrangeira para sessoes">id_sessao</th>
+                <th>Filme</th>
+                <th>Sala</th>
+                <th>data_hora</th>
+                <th title="Chave estrangeira para clientes">id_cliente</th>
+                <th>Cliente</th>
+                <th>assento</th>
+                <th class="num">preco</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in ingressos %}
+            <tr>
+                <td>{{ i.id_ingresso }}</td>
+                <td><a href="{{ url_for('detalhe_sessao', id_sessao=i.id_sessao) }}">{{ i.id_sessao }}</a></td>
+                <td class="quebra"><a href="{{ url_for('detalhe_filme', id_filme=i.id_filme) }}">{{ i.titulo }}</a></td>
+                <td>{{ i.sala }}</td>
+                <td>{{ i.data_hora }}</td>
+                <td>{{ i.id_cliente }}</td>
+                <td><a href="{{ url_for('detalhe_cliente', id_cliente=i.id_cliente) }}">{{ i.cliente }}</a></td>
+                <td>{{ i.assento }}</td>
+                <td class="num">{{ i.preco|reais }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<nav class="paginacao" aria-label="Páginas">
+    {% if pagina > 1 %}
+    <a class="botao" href="{{ url_for('listar_ingressos', pagina=pagina - 1, filme=filtro.filme or None, dia=filtro.dia or None, q=filtro.q or None) }}">Página anterior</a>
+    {% endif %}
+    <span>Página {{ pagina }} de {{ paginas }}</span>
+    {% if pagina < paginas %}
+    <a class="botao" href="{{ url_for('listar_ingressos', pagina=pagina + 1, filme=filtro.filme or None, dia=filtro.dia or None, q=filtro.q or None) }}">Próxima página</a>
+    {% endif %}
+</nav>
+<p class="rodape-tabela">
+    Mostrando {{ (pagina - 1) * por_pagina + 1 }} a {{ (pagina - 1) * por_pagina + ingressos|length }} de {{ quantidade }}
+    {{ 'ingresso' if quantidade == 1 else 'ingressos' }}{% if quantidade != total %} (o banco tem {{ total }}){% endif %}.
+</p>
+{% else %}
+<p class="vazio">Nenhum ingresso encontrado com esses filtros. <a href="{{ url_for('listar_ingressos') }}">Limpar filtros</a></p>
+{% endif %}
+{% endblock %}

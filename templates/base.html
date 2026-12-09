@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Programação{% endblock %} | Cinema</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+    <aside class="lateral">
+        <a class="marca" href="{{ url_for('index') }}">
+            <svg class="marca-ingresso" viewBox="0 0 34 22" aria-hidden="true">
+                <path d="M2 3h30v5a3 3 0 0 0 0 6v5H2v-5a3 3 0 0 0 0-6z" fill="none" stroke="currentColor"
+                      stroke-width="2" stroke-linejoin="round"/>
+                <line x1="22" y1="5" x2="22" y2="17" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2.4"/>
+            </svg>
+            <span>Cinema<br>e ingressos</span>
+        </a>
+        <nav aria-label="Seções">
+            <a href="{{ url_for('index') }}"{% if secao == 'index' %} class="ativo" aria-current="page"{% endif %}>Programação</a>
+            {% for t in tabelas %}
+            <a href="{{ url_for(t.endpoint) }}"{% if secao == t.secao %} class="ativo" aria-current="page"{% endif %}>
+                <span>{{ t.rotulo }}</span>
+                <span class="contagem">{{ t.total }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <main class="principal">
+        {% block conteudo %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

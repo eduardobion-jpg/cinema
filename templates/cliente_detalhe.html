@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set secao = "clientes" %}
+{% block titulo %}{{ cliente.nome }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>{{ cliente.nome }}</h1>
+    <p class="sub">{{ ingressos|length }} {{ 'ingresso' if ingressos|length == 1 else 'ingressos' }}, num total de {{ gasto|reais }}.</p>
+</header>
+
+<section class="bloco">
+    <h2>Dados do cliente</h2>
+    <dl class="ficha">
+        <dt>id_cliente</dt><dd>{{ cliente.id_cliente }}</dd>
+        <dt>nome</dt><dd>{{ cliente.nome }}</dd>
+        <dt>email</dt><dd>{{ cliente.email }}</dd>
+    </dl>
+</section>
+
+<section class="bloco">
+    <h2>Ingressos do cliente</h2>
+    {% if ingressos %}
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>id_ingresso</th><th>id_sessao</th><th>Filme</th><th>Sala</th>
+                    <th>data_hora</th><th>assento</th><th class="num">preco</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in ingressos %}
+                <tr>
+                    <td>{{ i.id_ingresso }}</td>
+                    <td><a href="{{ url_for('detalhe_sessao', id_sessao=i.id_sessao) }}">{{ i.id_sessao }}</a></td>
+                    <td class="quebra"><a href="{{ url_for('detalhe_filme', id_filme=i.id_filme) }}">{{ i.titulo }}</a></td>
+                    <td>{{ i.sala }}</td>
+                    <td>{{ i.data_hora }}</td>
+                    <td>{{ i.assento }}</td>
+                    <td class="num">{{ i.preco|reais }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="vazio">Este cliente ainda não comprou ingressos.</p>
+    {% endif %}
+</section>
+
+<a class="voltar" href="{{ url_for('listar_clientes') }}">Voltar para a lista de clientes</a>
+{% endblock %}

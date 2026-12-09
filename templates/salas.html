@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set secao = "salas" %}
+{% block titulo %}Salas{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Salas</h1>
+    <p class="sub">Tabela salas com todas as colunas. Cada fileira tem 10 poltronas. Abra uma sala para ver as sessões dela.</p>
+</header>
+
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_sala</th>
+                <th>nome</th>
+                <th class="num">capacidade</th>
+                <th class="num">Fileiras</th>
+                <th class="num">Sessões</th>
+                <th class="num">Ingressos</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in salas %}
+            <tr>
+                <td>{{ s.id_sala }}</td>
+                <td><a href="{{ url_for('listar_sessoes', sala=s.id_sala) }}">{{ s.nome }}</a></td>
+                <td class="num">{{ s.capacidade }}</td>
+                <td class="num">{{ s.fileiras }}</td>
+                <td class="num">{{ s.sessoes }}</td>
+                <td class="num">{{ s.ingressos }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">{{ salas|length }} salas.</p>
+{% endblock %}
